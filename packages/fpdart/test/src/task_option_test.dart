@@ -181,6 +181,34 @@ void main() {
       });
     });
 
+    group('chainFirst', () {
+      test('Some', () async {
+        final task = TaskOption<int>(() async => Option.of(10));
+        var sideEffect = 10;
+        // Return type must be `TaskOption`, so that `.run()` can be called
+        // directly on the result.
+        final TaskOption<int> chain = task.chainFirst((b) {
+          sideEffect = 100;
+          return TaskOption<String>(() async => Option.of('abc'));
+        });
+        final r = await chain.run();
+        r.matchTestSome((r) => expect(r, 10));
+        expect(sideEffect, 100);
+      });
+
+      test('None', () async {
+        final task = TaskOption<int>(() async => Option.none());
+        var sideEffect = 10;
+        final TaskOption<int> chain = task.chainFirst((b) {
+          sideEffect = 100;
+          return TaskOption<String>(() async => Option.of('abc'));
+        });
+        final r = await chain.run();
+        expect(r, isA<None>());
+        expect(sideEffect, 10);
+      });
+    });
+
     test('pure', () async {
       final task = TaskOption<int>(() async => Option.none());
       final ap = task.pure('abc');

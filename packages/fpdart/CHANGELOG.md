@@ -1,3 +1,7 @@
+## Unreleased
+- Fixed `chainFirst` on `TaskOption` and `IOOption` returning the base `HKT` type instead of `TaskOption`/`IOOption`, which broke method chaining ([#160](https://github.com/SandroMaglione/fpdart/issues/160))
+
+
 ## v1.2.0 - 29 October 2025
 - Added `toTaskOptionFlat`, `toTaskEitherFlat`, `fromTaskFlatten` to `TaskOption` and `TaskEither`
 - Added new iterable extension functions `singleOption`, `elementAtOption`, `singleWhereOption`, `lastWhereOption`
