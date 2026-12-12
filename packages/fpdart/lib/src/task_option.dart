@@ -95,6 +95,14 @@ final class TaskOption<R> extends HKT<_TaskOptionHKT, R>
   @override
   TaskOption<B> call<B>(covariant TaskOption<B> chain) => flatMap((_) => chain);
 
+  /// Chain a [TaskOption] function, run it and keep the result of this
+  /// [TaskOption] (the result of `chain` is discarded).
+  ///
+  /// Useful for side effects that should not change the value in the chain.
+  @override
+  TaskOption<R> chainFirst<C>(covariant TaskOption<C> Function(R r) chain) =>
+      flatMap((r) => chain(r).map((_) => r));
+
   /// If running this [TaskOption] returns [Some], then change its value from type `R` to
   /// type `C` using function `f`.
   @override

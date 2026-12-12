@@ -94,6 +94,14 @@ final class IOOption<R> extends HKT<_IOOptionHKT, R>
   @override
   IOOption<B> call<B>(covariant IOOption<B> chain) => flatMap((_) => chain);
 
+  /// Chain a [IOOption] function, run it and keep the result of this
+  /// [IOOption] (the result of `chain` is discarded).
+  ///
+  /// Useful for side effects that should not change the value in the chain.
+  @override
+  IOOption<R> chainFirst<C>(covariant IOOption<C> Function(R r) chain) =>
+      flatMap((r) => chain(r).map((_) => r));
+
   /// If running this [IOOption] returns [Some], then change its value from type `R` to
   /// type `C` using function `f`.
   @override

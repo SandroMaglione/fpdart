@@ -156,6 +156,34 @@ void main() {
       });
     });
 
+    group('chainFirst', () {
+      test('Some', () {
+        final io = IOOption<int>(() => Option.of(10));
+        var sideEffect = 10;
+        // Return type must be `IOOption`, so that `.run()` can be called
+        // directly on the result.
+        final IOOption<int> chain = io.chainFirst((b) {
+          sideEffect = 100;
+          return IOOption<String>(() => Option.of('abc'));
+        });
+        final r = chain.run();
+        r.matchTestSome((r) => expect(r, 10));
+        expect(sideEffect, 100);
+      });
+
+      test('None', () {
+        final io = IOOption<int>(() => Option.none());
+        var sideEffect = 10;
+        final IOOption<int> chain = io.chainFirst((b) {
+          sideEffect = 100;
+          return IOOption<String>(() => Option.of('abc'));
+        });
+        final r = chain.run();
+        expect(r, isA<None>());
+        expect(sideEffect, 10);
+      });
+    });
+
     test('pure', () {
       final io = IOOption<int>(() => Option.none());
       final ap = io.pure('abc');
